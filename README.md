@@ -2,7 +2,7 @@
 
 **[▶ ChatGPT Sites에서 바로 플레이](https://final-whistle-pixel.gardenskink32768.chatgpt.site/)**　·　[오프라인 ZIP 다운로드](https://github.com/Codex-Community-Korea/C06-HEAL/archive/refs/heads/main.zip)　·　[플레이 가이드](docs/guide.md)
 
-[![FINAL WHISTLE v2.2 시작 화면 — 클릭해서 게임 시작](docs/screenshots/title.jpg)](https://final-whistle-pixel.gardenskink32768.chatgpt.site/)
+[![FINAL WHISTLE v2.2 시작 화면 — 클릭해서 게임 시작](docs/screenshots/title.jpg?v=2.2)](https://final-whistle-pixel.gardenskink32768.chatgpt.site/)
 
 **7개 리그 · 138개 구단 · 한 시즌 약 15분**
 
@@ -16,7 +16,7 @@
 2. **감독 데스크**에서 목표 순위와 예산을 확인합니다. 경기장을 눌러 선발을 정하고 **팀 → 세트피스**에서 키커를 지정합니다.
 3. **1분기 진행**을 눌러 집중 훈련을 고릅니다. 경기 리포트에서 부상자와 체력 변화를 확인한 뒤 다음 분기에 반영하세요.
 
-![광주 FC 감독 데스크의 구단 캠퍼스와 다음 경기](docs/screenshots/home.jpg)
+![광주 FC 감독 데스크의 구단 캠퍼스와 다음 경기](docs/screenshots/home.jpg?v=2.2)
 
 **빠르게 진행하려면** 게임 설정에서 컷신을 끄고 **시즌 전체 진행**을 선택하세요. 남은 분기의 훈련을 한 번에 정할 수 있습니다.
 
@@ -40,10 +40,10 @@
 
 | 전술과 선발 추천 | 세트피스 키커 |
 | --- | --- |
-| ![전술판에서 노란 별로 표시된 추천 선수](docs/screenshots/tactics.jpg) | ![프리킥, 코너킥, 페널티킥 키커 지정 화면](docs/screenshots/kickers.jpg) |
+| ![전술판에서 노란 별로 표시된 추천 선수](docs/screenshots/tactics.jpg?v=2.2) | ![프리킥, 코너킥, 페널티킥 키커 지정 화면](docs/screenshots/kickers.jpg) |
 | 노란 별은 전술과 포지션, 체력을 반영한 추천입니다. 선발을 누르면 교체 후보를 최대 두 명까지 표시합니다. | 프리킥, 코너킥, 페널티킥을 맡을 선수를 각각 지정하세요. 키커가 결장하면 출전 선수 중 한 명이 대신 찹니다. |
 | **영입과 재계약** | **감독 커리어** |
-| ![스카우트실 증축 비용과 영입 비용 할인 효과](docs/screenshots/scouting.jpg) | ![감독의 계약 기간과 평가, 능력치 및 시즌 기록](docs/screenshots/career.jpg) |
+| ![스카우트실 증축 비용과 영입 비용 할인 효과](docs/screenshots/scouting.jpg?v=2.2) | ![감독의 계약 기간과 평가, 능력치 및 시즌 기록](docs/screenshots/career.jpg?v=2.2) |
 | 스카우트실을 한 단계 증축할 때마다 영입 비용이 4% 줄어듭니다. 영입과 재계약은 즉시 확정, 협상, 불가로 구분됩니다. | 전술 분석, 선수 관리, 유소년 육성, 협상, 동기부여 능력을 키우며 시즌별 성과를 비교합니다. |
 
 - **재계약**을 체결하면 기존 만료 연도에 연장 기간을 더합니다. 선수는 스쿼드에 남고 계약 만료 예정 명단에서 빠집니다.
