@@ -26,10 +26,11 @@ function trainingDialog(all,edit){
  }).join('')
  modal('분기별 훈련 계획',`<p>매 분기에 집중할 훈련을 고르세요. 빠른 템포와 강한 압박은 체력을 더 소모합니다.</p>
  <div class="compact">${meter('선발 체력',Math.round(mean(g.line.map(id=>condition(player(id))))))+meter('조직력',continuity().cohesion)+meter('숙련도',continuity().familiar)}</div>
- ${rows}${btn(edit?'훈련 계획 저장':icon('play',16)+(all?'남은 시즌 진행':'훈련 후 경기 진행'),'confirmPlan('+all+','+edit+')','primary full')}`)
+ ${rows}${edit?"":managerChoices(all)}${btn(edit?'훈련 계획 저장':icon('play',16)+(all?'남은 시즌 진행':'훈련 후 경기 진행'),'confirmPlan('+all+','+edit+')','primary full')}`)
 }
 function confirmPlan(all,edit){
  popup.querySelectorAll('[data-quarter]').forEach(el=>g.plan[el.dataset.quarter]=el.selectedIndex)
+ if(!edit)popup.querySelectorAll('[data-choice]').forEach(el=>{g.decisions??=[];g.decisions[+el.dataset.choice]=+el.value})
  dismiss();save()
  if(edit)render()
  else runPlan(all)
@@ -39,7 +40,7 @@ function trainingReport(r){
  const skills=r.gains.map((n,i)=>n?skillNames[i]+' +'+n:'').filter(Boolean)
  return `<details open><summary>최근 훈련 · ${trainingNames[r.training]}</summary>
  <div class="compact">${meter('조직력',continuity().cohesion)+meter('숙련도',continuity().familiar)+meter('사기',g.morale)}</div>
- <p>감독 성장　${skills.join(' · ')||'변동 없음'}<br>선수 성장　${r.development.join(' · ')||'변동 없음'}<br>부상　${r.injuries.join(' · ')||'없음'}<br>출전·성과 수당　${money(r.extra)}</p>
+ <p>감독 성장　${skills.join(' · ')||'변동 없음'}<br>선수 성장　${r.progress?.length?r.progress.map(x=>`<span class="gain">${x.name}　${x.from} → <em>${x.to}</em></span>`).join(''):r.development.join(' · ')||'변동 없음'}<br>부상　${r.injuries.join(' · ')||'없음'}<br>출전·성과 수당　${money(r.extra)}</p>
  ${g.loanLog.filter(l=>l.year===g.year&&l.q===g.q).map(l=>line(l.name+' '+l.result,l.apps+'경기 · +'+l.gain)).join('')}</details>`
 }
 function team(){
@@ -217,7 +218,7 @@ function contractQuote(fee,form){
 function completeBid(id,option,form){
  const error=negotiate(player(id),values(form),option)
  if(error){form.querySelector('.error').textContent=error;return}
- dismiss();commit('계약 완료 · '+player(id).name)
+ jingle([523,784,1047]);dismiss();commit('계약 완료 · '+player(id).name)
 }
 
 function dealButton(p){
@@ -241,7 +242,7 @@ function confirmQuick(id){
  if(!status.instant)return bid(id)
  const error=negotiate(p,status.terms)
  if(error)return modal('계약 확인','<p>'+error+'</p>')
- dismiss();commit('계약 완료 · '+p.name)
+ jingle([523,784,1047]);dismiss();commit('계약 완료 · '+p.name)
 }
 function kickPanel(){
  const xi=matchPlayers()

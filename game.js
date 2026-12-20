@@ -3,20 +3,28 @@ let page='home',tab=0,selected=null,zoom=1,filter='전체',query='',sortField='o
 const fmt=n=>(n>0?'+':'')+n
 const title=(s,text='')=>`<div class="row"><h3>${s}</h3>${text}</div>`
 const panel=(body,cls='')=>`<div class="panel ${cls}">${body}</div>`
-const tabs=arr=>`<div class="tabs">${arr.map((s,i)=>btn(s,'nav(page,'+i+')',tab===i?'active':'')).join('')}</div>`
-function nav(p,t=0){
- if(stadiumRoom)exitStadium(true)
+const tabs=arr=>`<select class="viewPicker" aria-label="${pages[page]} 메뉴" onchange="nav(page,this.selectedIndex)">${options(arr,arr[tab])}</select>`
+function resetView(p,t=0){
  bounds={};room=-1;page=p;tab=t;selected=null;filter='전체';query='';sortField='ovr';limit=40;affordable=false;zoom=1;roundIndex=Math.min(g.played.length,g.schedule.length-1)
- render();window.scrollTo(0,0)
+}
+function nav(p,t=0){
+ if(stadiumRoom?.panel==='detail'&&p!=='home'){
+  if(p!==page)stadiumRoom.previous={dest:page,t:tab,scroll:$('.officePanel').scrollTop,label:page==='finance'?'재정 현황으로':'팀 관리로'}
+  resetView(p,t);paintOfficePanel();$('.officePanel').scrollTop=0;return
+ }
+ if(stadiumRoom)exitStadium(true)
+ if(p==='club')return openStadium('club')
+ if(['team','league','career','market'].includes(p))return openStadium(p,t,true)
+ resetView(p,t);render();window.scrollTo(0,0)
 }
 function render(){
  if(stadiumRoom?.panel){paintOfficePanel();return}
  const scroll=window.scrollY
- app.innerHTML=`<div class="shell"><aside>${logo}
- <div class="identity">${crest(g.id,46)}<div><b>${me().name}</b><small>${safe(g.name)} 감독</small></div></div>
- <nav>${Object.entries(pages).map(([k,v])=>btn(icon(k)+v,"nav('"+k+"')",k===page?'active':'')).join('')}</nav>
- <div class="sideFoot"><small>${saveOk?'자동 저장 켜짐':'저장 실패'}</small>${btn(icon('exit')+' 타이틀로','save();landing()','flat')}</div></aside>
- <div class="workspace"><div class="row top"><div><small>${g.year} SEASON　 /　 ${leagues[me().l]}</small><h2>${['감독 데스크','팀 관리','클럽하우스','이적 시장','리그 센터','감독의 길'][Object.keys(pages).indexOf(page)]}</h2></div>${toolsBar()}</div>
+ app.innerHTML=`<div class="shell"><div class="topBar"><div class="topRow">
+ <button class="clubLogo" aria-label="구단 캠퍼스로" title="구단 캠퍼스로" onclick="nav('home')">${logo}${page==='home'?'':'<span class="backCaption">← 캠퍼스로</span>'}</button>
+ <div class="returnGroup"><small class="${saveOk?'':'saveFail'}">${saveOk?'자동 저장':'저장 실패'}</small>${btn(icon('exit',16)+' 메인으로','returnToMain()','returnMain')}</div>
+ </div></div>
+ <div class="workspace"><div class="row top"><div class="coachTitle">${crest(g.id,42)}<div><small>${g.year} · ${leagues[me().l]}</small><h2>${['감독 데스크','팀 관리','클럽하우스','이적 시장','리그 센터','감독의 길'][Object.keys(pages).indexOf(page)]}</h2></div><div class="coachName">${me().name}<small>${safe(g.name)} 감독</small></div></div>${toolsBar()}</div>
  ${{home,team,club,market,league,career}[page]()}</div></div>`
  if($('#pitch'))bindPitch()
  if($('#map'))bindMap()
@@ -56,7 +64,7 @@ function runPlan(all){
   else{playing=false;nav('home');report(start)}
  }
  function step(){
-  quarter();save()
+  quarter();save();jingle([1200,1540])
   if(fast)run()
   else cinema(me().color,g.q,run,g.report)
  }
@@ -70,18 +78,19 @@ function matchRow(m,tag=''){
 function report(start){
  const ms=g.played.slice(start).map(r=>r.find(mine)),w=ms.filter(m=>m.winner===g.id).length,d=ms.filter(m=>m.winner==null).length
  const r=g.report
+ if(g.cups.some(c=>c.year===g.year))jingle([523,659,784,1047,784,1047])
  modal((g.q===4?'시즌 종료':g.q+'분기 종료')+' · '+rank()+'위',`<div class="stats">${stat('리그 전적',w+'승 '+d+'무 '+(ms.length-w-d)+'패')+stat('승점',g.table[g.id].points)+stat('이번 시즌 보너스',money(g.earned))}</div>
  ${g.cups.some(c=>c.year===g.year)?'<div class="champions">'+g.cups.filter(c=>c.year===g.year).map(c=>'<h3>'+cupArt(c.name)+c.name+' 우승!</h3>').join('')+'</div>':''}
  <p>최근 분기 · 신뢰 ${fmt(r.trust)} / 명성 ${fmt(r.rep)} / 운영 수지 ${money(r.income-r.expense)}</p>
  ${g.events.map(e=>line(e.name,eventText(e))).join('')}
- ${trainingReport(r)}<details><summary>리그 경기 결과 · ${ms.length}경기</summary>${ms.map((m,i)=>matchRow(m,'R'+(start+i+1))).join('')}</details>
+ ${quarterCard(ms,start,r)}${trainingReport(r)}<details><summary>리그 경기 결과 · ${ms.length}경기</summary>${ms.map((m,i)=>matchRow(m,'R'+(start+i+1))).join('')}</details>
  <h3>팬 커뮤니티</h3>${reactions(w>=ms.length/2?'win':'loss')}
  ${btn(g.q===4?'시즌 결산으로':'구단으로 돌아가기',g.q===4?'settle()':'dismiss()','primary full')}`)
 }
 function settle(){
  const expired=g.end<=g.year,renew=!expired||g.trust>=40
  modal(g.year+' 시즌 결산',`<div class="center">${crest(g.id,55)}<h2>${me().name} · ${rank()}위</h2><p>목표 ${g.goal}위 이내 ${rank()<=g.goal?'달성':'미달성'}　/　이사회 신뢰 ${g.trust}</p></div>
- ${g.events.map(e=>line(e.name,eventText(e))).join('')+line('우승 특별 보너스',money(g.earned))}
+ ${seasonCard()}${g.events.map(e=>line(e.name,eventText(e))).join('')+line('우승 특별 보너스',money(g.earned))}
  ${expiring().length?btn('계약 만료 예정 '+expiring().length+'명 확인하기',"dismiss();nav('team')",'full'):''}
  <p>${expired?renew?'구단이 2년 연장 계약을 제안했습니다.':'계약이 만료되었습니다. 이사회 신뢰 40 미만으로 재계약이 어렵습니다. 다른 구단을 선택하세요.':'계약이 한 시즌 남았습니다.'}</p>
  ${renew?btn(expired?'2년 재계약 후 다음 시즌':'다음 시즌 시작','nextSeason()','primary full'):''}
@@ -96,8 +105,8 @@ function changeJob(){
  dismiss();staying=true;draft={name:g.name,nation:g.nation,l:me().l};onboard(2)
 }
 function campus(facility){
- const pins=facility?[[83,75,'상업 센터',4],[17,25,'회복 센터',0],[17,75,'트레이너실',1],[50,50,'유소년 아카데미',2],[83,25,'스카우트실',3]]:[[25,23,'경기장','stadium',1],[75,23,'클럽하우스','club',0],[25,73,'훈련장 · 이적','market',0],[75,73,'숙소 · 커리어','career',0]]
- return `<div class="mapFrame"><div id="map"><img src="assets/${facility?'club':'campus'}.png" alt="${facility?"클럽하우스 구조도":"구단 전경"}" draggable="false">${pins.map(([x,y,t,p,i])=>`<button data-place="${p}" class="pin ${p==='stadium'?'stadiumPin':''}" style="left:${x}%;top:${y}%" onclick="${facility?'enterRoom('+p+','+x+','+y+')':"openStadium('"+p+"')"}">${facility?'':icon(p,16)}${t}</button>`).join('')}</div>
+ const pins=facility?[[83,75,'상업 센터',4],[17,25,'회복 센터',0],[17,75,'트레이너실',1],[50,50,'유소년 아카데미',2],[83,25,'스카우트실',3]]:[[25,23,'경기장','stadium',1],[75,23,'클럽하우스','club',0],[25,73,'훈련장 · 이적','market',0],[75,73,'숙소 · 커리어','career',0],[25,49,'리그 센터','league'],[75,49,'팀 관리','team']]
+ return `<div class="mapFrame"><div id="map"><img src="assets/${facility?'club':'campus'}.png" alt="${facility?"클럽하우스 구조도":"구단 전경"}" draggable="false">${facility?"":walkers()}${pins.map(([x,y,t,p,i])=>`<button data-place="${p}" class="pin ${p==='stadium'?'stadiumPin':!facility&&i===undefined?'roadPin':''}" style="left:${x}%;top:${y}%" onclick="${facility?'enterRoom('+p+','+x+','+y+')':i===undefined?"nav('"+p+"')":"openStadium('"+p+"')"}">${facility?'':icon(p,16)}${t}</button>`).join('')}</div>
  ${facility?'<div class="zoom">'+circle('minus','축소','scaleMap(-.5)')+circle('plus','확대','scaleMap(.5)')+'</div>':''}</div>`
 }
 function scaleMap(d){

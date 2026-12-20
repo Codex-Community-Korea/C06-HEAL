@@ -81,7 +81,7 @@ function adjustStats(t){
 }
 function trainStart(){
  const f=g.training=g.plan[g.q],c=continuity()
- g.development=[]
+ g.development=[];g.progress=[]
  g.startSkills=g.skills.slice()
  g.injuries=[];g.allowances=0
  g.cohesion=clamp(c.cohesion+(c.rotated<=2?4:1)+Math.floor(captainPower()/30)+(f===6?11:f===7?3:0))
@@ -93,6 +93,12 @@ function trainStart(){
   p.energy=clamp(condition(p)+[4,4,12,22,5,5,5,7][f]+g.levels[0]*2)
   p.qApps=0
  }
+ const choice=g.decisions?.[g.q]||0
+ const effect=briefings[g.q].choices[choice]
+ g.morale=clamp(g.morale+effect.morale)
+ g.familiar=clamp(g.familiar+effect.tactics)
+ for(const p of ps)p.energy=clamp(p.energy+effect.energy)
+ if(choice)news(briefings[g.q].name+' · '+effect.label)
  const focus=shuffle(ps.filter(p=>f===0?['FW','MF'].includes(group(p.pos)):f===1?['DF','GK'].includes(group(p.pos)):f===5?p.age<=21:p.age<=25))
  for(const p of focus.slice(0,f===5?3:f<2?2:1))grow(p,1)
  if(f===5)for(const p of g.academy)grow(p,1+Math.floor(g.skills[2]/65))
@@ -102,7 +108,12 @@ function grow(p,n){
  if(gain<=0)return
  p.ovr+=gain;p.value*=1+gain*.09
  if(p.loan)p.loan.gain+=gain
- if(p.club===g.id||p.loan?.owner===g.id)g.development.push(p.name+' +'+gain)
+ if(p.club===g.id||p.loan?.owner===g.id){
+  g.development.push(p.name+' +'+gain)
+  const change=g.progress?.find(x=>x.id===p.id)
+  if(change)change.to=p.ovr
+  else g.progress?.push({id:p.id,name:p.name,from:p.ovr-gain,to:p.ovr})
+ }
 }
 function matchPlayers(){
  const starters=g.line.map(player),used=new Set(g.line)
@@ -119,10 +130,14 @@ function afterMatch(m){
  const win=m.winner===g.id,loss=m.winner!==null&&!win
  g.losses=loss?g.losses+1:0
  const rally=g.losses>=2?Math.round(captainPower()/17):0
- g.morale=clamp(g.morale+(win?4:loss?-6:0)+rally+Math.floor(g.skills[4]/50)+(g.morale>85?-1:0))
+ g.morale=clamp(g.morale+(win?4:loss?-5:0)+rally+Math.floor(g.skills[4]/50)+(g.morale>85?-1:0))
  for(const p of squad()){
   if(p.hurt>0)p.hurt--
   if(!ids.has(p.id)){p.energy=clamp(condition(p)+5);continue}
+  g.performances??={}
+  const record=g.performances[p.id]??={id:p.id,name:p.name,pos:p.pos,apps:0,points:0}
+  record.apps++
+  record.points+=p.ovr+condition(p)*.12+(win?6:loss?0:2)
   p.apps++;p.qApps++
   if(p.loan)p.loan.apps++
   else g.allowances+=(p.contract?.app||0)/10000
@@ -145,8 +160,10 @@ function trainEnd(place,titles){
   if(titles){addSkill(0,titles);addSkill(4,titles)}
   for(const p of ps)if(!p.loan&&p.contract&&place<=g.goal)g.allowances+=p.contract.bonus
  }
+ const unhappy=ps.filter(p=>p.contract&&!p.loan&&p.qApps<[0,1,4,6][p.contract.role]).length
+ const recovery=Math.max(0,Math.round((60-g.morale)*.28))
+ g.morale=clamp(g.morale+recovery+(place<=g.goal?6:0)+titles*5-Math.min(6,Math.ceil(unhappy/3)))
  for(const p of ps){
-  if(p.contract&&!p.loan&&p.qApps<[0,1,4,6][p.contract.role])g.morale=clamp(g.morale-1)
   if(p.age<=21&&p.qApps>=5&&Math.random()<g.skills[2]/125)grow(p,1)
  }
  g.lastTraining.push(f)
@@ -362,3 +379,15 @@ function dealStatus(p){
  const instant=!reason&&fee+terms.fee<=g.cash&&(own?p.ovr<=g.ratings[g.id]&&g.morale>=50:p.club<0||p.ovr<=g.ratings[g.id]-2)
  return {terms,fee,reason,instant,label:reason?kind+' 불가':instant?'즉시 '+kind:kind+' 협상'}
 }
+
+// The default plan keeps fast season simulation available without extra prompts.
+const briefings=[
+ ['개막전 준비','첫 홈경기를 앞두고 선수들이 긴장하고 있습니다.','팀 미팅','전술 리허설'],
+ ['빡빡한 일정','원정이 이어집니다. 훈련 시간을 어떻게 쓸까요?','하루 휴식','세트피스 특훈'],
+ ['라커룸 분위기','출전 기회가 적은 선수들이 면담을 요청했습니다.','개별 면담','합동 훈련'],
+ ['마지막 승부','시즌 마지막 분기입니다. 어디에 집중할까요?','선수단 격려','상대 분석']
+].map(([name,question,left,right],i)=>({name,question,choices:[
+ {label:'기존 일정 유지',morale:0,tactics:0,energy:0},
+ {label:left,morale:i===1?2:8,tactics:-3,energy:i===1?9:0},
+ {label:right,morale:0,tactics:7,energy:-4}
+]}))

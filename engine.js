@@ -109,7 +109,7 @@ function youth(){
  })
 }
 function season(appointed=false){
- g.plan=[7,7,7,7];g.lastTraining=[]
+ g.performances={};g.decisions=[];g.plan=[7,7,7,7];g.lastTraining=[]
  for(const p of squad()){p.energy=100;p.hurt=0;preparePlayer(p)}
  const {l,id}=me(),n=lengths[l],ids=teams(l).map(c=>c.id)
  const ratings=Object.fromEntries(clubs.map(c=>[c.id,power(c.id)]))
@@ -167,6 +167,7 @@ function trophy(name){
 }
 function quarter(){
  if(g.q>=4)return
+ const priorMorale=g.morale
  trainStart()
  const start=g.played.length,prevT=g.trust,prevR=g.rep,prevB=g.earned
  for(let i=0;i<g.splits[g.q];i++){
@@ -227,7 +228,7 @@ function quarter(){
  settleLoans()
  changes.forEach(s=>news('이적 확정  ·  '+s))
  news(g.q+'분기 종료  ·  '+me().name+' 리그 '+place+'위, 승점 '+g.table[g.id].points)
- g.report={...quarterMood(g.played.slice(start)),start,place,bonus:g.earned-prevB,trust:g.trust-prevT,rep:g.rep-prevR,income,expense,changes,training:g.plan[g.q-1],gains:g.skills.map((v,i)=>v-g.startSkills[i]),injuries:g.injuries,development:g.development,extra:g.allowances}
+ g.report={priorMorale,progress:g.progress,choice:g.decisions?.[g.q-1]||0,...quarterMood(g.played.slice(start)),start,place,bonus:g.earned-prevB,trust:g.trust-prevT,rep:g.rep-prevR,income,expense,changes,training:g.plan[g.q-1],gains:g.skills.map((v,i)=>v-g.startSkills[i]),injuries:g.injuries,development:g.development,extra:g.allowances}
 }
 function playersCount(id){return rosters[id][3].length+(g.delta?.[id]||0)}
 function changeClub(p,dest){

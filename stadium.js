@@ -30,8 +30,11 @@ function roomZoom(out=false){
  ]
  return Promise.allSettled(entries.map(a=>a.finished)).then(()=>entries.forEach(a=>a.cancel()))
 }
-async function openStadium(place='stadium'){
+async function openStadium(place='stadium',initial=0,direct=false){
  if(stadiumRoom||page!=='home')return
+ const marker=document.querySelector('.pin[data-place="'+place+'"]')
+ const r=marker.getBoundingClientRect()
+ if(r.bottom>innerHeight||r.top<80)marker.scrollIntoView({block:'center',behavior:'instant'})
  const root=document.createElement('section')
  root.id='stadiumRoom';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','경기장 감독실')
  const dots=Array.from({length:26},(_,i)=>'<i style="left:'+(4+i*31%93)+'%;top:'+(18+i*13%65)+'%;animation-delay:-'+(i*.37)+'s"></i>').join('')
@@ -44,13 +47,21 @@ async function openStadium(place='stadium'){
  <div class="roomFoot">${roomStatus()}</div>
  </div><div class="officePanel" hidden></div>`
  hideHint()
- if(place!=='stadium')mountFloor(root,place)
- const state=stadiumRoom={place,root,panel:null,closing:false,transition:null}
+ if(direct){
+  root.classList.add('direct',place==='league'?'scoreScene':'campusScene')
+  root.setAttribute('aria-label',places[place][0])
+  const sky=root.querySelector('.skyRoom')
+  sky.replaceChildren()
+  if(place==='league')sky.innerHTML='<div class="stands"></div><div class="stands mirror"></div><div class="flood leftLamp"></div><div class="flood rightLamp"></div>'
+ }else if(place!=='stadium')mountFloor(root,place)
+ const state=stadiumRoom={place,root,direct,panel:null,closing:false,transition:null}
  app.inert=true;document.documentElement.classList.add('inStadium')
  document.body.append(root)
+ rememberRoom()
  tone(650)
  state.transition=roomZoom()
- root.querySelector('.returnMap').focus({preventScroll:true})
+ if(direct)openDetail(place,initial)
+ else root.querySelector('.returnMap').focus({preventScroll:true})
  await state.transition
  if(stadiumRoom===state&&!state.closing)root.classList.add('ready')
 }
@@ -58,12 +69,15 @@ async function exitStadium(immediate=false){
  const state=stadiumRoom
  if(!state||state.closing)return
  state.closing=true
+ if(history.state?.fwRoom)history.back()
  if(!immediate){
-  if(state.panel)closeOfficePanel()
+  if(state.direct)state.root.querySelector('.officePanel').hidden=true
+  else if(state.panel)closeOfficePanel()
   await state.transition
   state.root.classList.remove('ready')
   await roomZoom(true)
  }
+ if(state.panel==='detail')resetView('home')
  state.root.remove();stadiumRoom=null;selected=null;app.inert=false
  document.documentElement.classList.remove('inStadium')
  if(!immediate){render();document.querySelector('.pin[data-place="'+state.place+'"]')?.focus({preventScroll:true})}
@@ -92,7 +106,7 @@ function officeTool(id){
 function paintOfficePanel(){
  const pane=$('.officePanel'),scroll=pane.scrollTop
  const content=$('.officeContent')
- if(stadiumRoom.panel==='board'){
+ if(stadiumRoom.panel==='detail'){paintDetail(content)}else if(stadiumRoom.panel==='board'){
   content.innerHTML=tactics()
   bindPitch()
  }else{
@@ -107,11 +121,20 @@ function paintOfficePanel(){
 function closeOfficePanel(){
  const state=stadiumRoom
  if(!state?.panel)return
- const pin=state.panel
+ if(state.previous&&!state.closing){
+  const {dest,t,scroll}=state.previous
+  state.previous=null;resetView(dest,t);paintOfficePanel()
+  $('.officePanel').scrollTop=scroll
+  $('.panelTitle button').focus({preventScroll:true});return
+ }
+ if(state.direct)return exitStadium()
+ const pin=state.panel==='detail'?state.origin:state.panel
+ if(state.panel==='detail')resetView('home')
  state.panel=null;selected=null
  $('.officePanel').hidden=true;$('.officePanel').replaceChildren()
  $('.skyRoom').inert=false;$('.roomFoot').innerHTML=roomStatus()
- document.querySelector('[data-tool="'+pin+'"]').focus({preventScroll:true})
+ document.querySelector('[data-tool="'+pin+'"]')?.focus({preventScroll:true})
+ if(pin?.startsWith('f'))floorAction(pin)
 }
 document.addEventListener('keydown',e=>{
  if(!stadiumRoom||popup.open)return
@@ -126,6 +149,8 @@ document.addEventListener('keydown',e=>{
 })
 
 const places={
+ league:['리그 센터','리그 순위와 경기 일정을 확인합니다.'],
+ team:['팀 관리','선수단, 전술, 유소년, 주장단과 세트피스를 관리합니다.'],
  stadium:['경기장 감독실','전술과 훈련 계획을 정하고 선수단과 트로피를 확인합니다.'],
  club:['클럽하우스','회복, 훈련, 유소년, 스카우트, 상업 시설을 증축합니다.'],
  market:['훈련장','훈련을 계획하고 전술과 영입 후보를 살펴봅니다.'],
@@ -168,13 +193,13 @@ function mountFloor(root,place){
 function floorAction(id){
  if(id[0]==='f'){
   const i=+id[1],level=g.levels[i]
-  const [text,dest,t]=[['체력 확인','team',0],['라인업','team',1],['유소년 명단','team',2],['이적 시장','market',0],['재정 현황','home',0]][i]
-  modal(facilities[i][0]+' · Lv. '+level,`<img class="facilityArt" alt="" src="assets/room${i}.png"><p>레벨당 ${facilities[i][1]}</p>${line('보유 예산',money(g.cash))}<div class="row">${btn(text,`dismiss();nav('${dest}',${t})`)}${btn(level>=5?'최고 레벨':'증축 · '+money(cost(i)),`upgrade(${i});floorAction('${id}')`,'primary',level>=5||cost(i)>g.cash)}</div>`)
- }else if(id==='transfer')nav('market')
- else if(id==='youth')nav('team',2)
- else if(id==='study')nav('career')
+  const [text,dest,t]=facilityLinks[i]
+  modal(facilities[i][0]+' · Lv. '+level,`<img class="facilityArt" alt="" src="assets/room${i}.png"><p>레벨당 ${facilities[i][1]}</p>${line('보유 예산',money(g.cash))}<div class="row">${btn(text,`dismiss();openDetail('${dest}',${t},'${id}')`)}${btn(level>=5?'최고 레벨':'증축 · '+money(cost(i)),`upgrade(${i});floorAction('${id}')`,'primary',level>=5||cost(i)>g.cash)}</div>`)
+ }else if(id==='transfer')openDetail('market',0,id)
+ else if(id==='youth')openDetail('team',2,id)
+ else if(id==='study')openDetail('career',0,id)
  else if(id==='contract')modal('감독 면담',line('계약 만료',g.end+'년')+line('이사회 목표',g.goal+'위 이내')+line('현재 순위',rank()+'위')+meter('이사회 신뢰',g.trust))
- else if(id==='sleep')modal('선수 컨디션',squad().sort((a,b)=>b.hurt-a.hurt||condition(a)-condition(b)).map(p=>line(p.name,p.hurt?'부상 · '+p.hurt+'경기 결장':'체력 '+Math.round(condition(p)))).join(''))
+ else if(id==='sleep')openDetail('fitness',0,id)
  else if(id==='dining')modal('선수 식당',meter('사기',g.morale)+meter('조직력',continuity().cohesion)+captains(true))
 }
 function cupArt(name){
@@ -219,3 +244,57 @@ document.documentElement.addEventListener('pointerleave',hideHint)
 window.addEventListener('scroll',()=>{
  if(!document.querySelector('.pin:hover,.hot:hover,#map img:hover'))hideHint()
 },true)
+
+const facilityLinks=[['체력 확인','fitness',0],['라인업','team',1],['유소년 명단','team',2],['이적 시장','market',0],['재정 현황','finance',0]]
+function openDetail(dest,t,origin){
+ const state=stadiumRoom,pane=state.root.querySelector('.officePanel')
+ state.origin=origin
+ state.panel='detail'
+ resetView(dest,t)
+ state.root.querySelector('.skyRoom').inert=true
+ pane.hidden=false
+ pane.innerHTML='<div class="detailBox" role="dialog" aria-labelledby="detailName"><div class="panelTitle"></div><div class="officeContent"></div></div>'
+ paintOfficePanel()
+ pane.scrollTop=0
+ pane.querySelector('button').focus({preventScroll:true})
+}
+function fitnessList(){
+ const list=squad().sort((a,b)=>b.hurt-a.hurt||condition(a)-condition(b))
+ return `<div class="fitnessSummary">${miniCard('평균 체력',Math.round(mean(list.map(p=>condition(p))))+' / 100')}${miniCard('부상 선수',list.filter(p=>p.hurt).length+'명')}</div>
+ <div class="fitnessList">${list.map(p=>`<button onclick="profile(${p.id})"><em>${p.pos}</em><span>${p.name}<small>${p.hurt?p.hurt+'경기 결장':g.line.includes(p.id)?'선발':'후보'}</small></span><progress aria-label="${p.name} 체력" max="100" value="${condition(p)}"></progress><b>${Math.round(condition(p))}</b></button>`).join('')}</div>`
+}
+function paintDetail(content){
+ const {origin,direct,place}=stadiumRoom
+ const facility=origin?.startsWith('f')
+ const back=stadiumRoom.previous?.label|| (direct?'캠퍼스로':facility?locationInfo(origin)[0]+'로':place==='market'?'훈련장으로':places[place][0]+'로')
+ const name={fitness:'선수 체력',finance:'재정 현황',league:leagues[me().l],career:'감독 서재',market:'이적 시장',team:'팀 관리'}[page]
+ const box=content.parentElement
+ box.dataset.view=page
+ box.querySelector('.panelTitle').innerHTML=btn(icon('back',15)+' '+back,'closeOfficePanel()')+`<h2 id="detailName">${name}</h2>`+circle('close','닫기','closeOfficePanel()')
+ content.innerHTML={team,career,market,league,finance:financeSummary,fitness:fitnessList}[page]()
+ if(page==='team'&&['f1','f2','youth'].includes(origin))content.querySelector('.viewPicker')?.remove()
+ if(page==='league'){
+  const picker=content.querySelector('.viewPicker')
+  const score=`<div class="leagueBand">${cupArt(leagues[me().l])}<div><small>${g.year} SEASON</small><strong>${g.q?'현재':'예상'} ${rank()}위 · 승점 ${g.table[g.id].points}</strong></div>${picker.outerHTML}</div>`
+  picker.outerHTML=score
+  if(tab===0)content.querySelector('.table').insertAdjacentHTML('beforebegin',btn('세부 기록 보기','toggleColumns(this)','recordSwitch'))
+ }
+ if(content.querySelector('#pitch'))bindPitch()
+}
+
+function toggleColumns(button){
+ const expanded=button.nextElementSibling.classList.toggle('expanded')
+ button.textContent=expanded?'간단히 보기':'세부 기록 보기'
+}
+function rememberRoom(){
+ if(!history.state?.fwRoom){
+  try{history.pushState({fwRoom:true},'')}catch{}
+ }
+}
+window.addEventListener('popstate',()=>{
+ const state=stadiumRoom
+ if(!state||state.closing||history.state?.fwRoom)return
+ if(popup.open){dismiss();rememberRoom()}
+ else if(state.panel&&(!state.direct||state.previous)){closeOfficePanel();rememberRoom()}
+ else exitStadium()
+})

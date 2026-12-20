@@ -46,15 +46,17 @@ popup.addEventListener('click',e=>{
 })
 function settings(){
  modal('게임 설정',`<div class="item">효과음 ${btn(audioOn?'켜짐':'꺼짐','audioToggle()',audioOn?'primary':'')}</div>
+ <div class="item">픽셀 배경음악 ${btn(musicTimer?"켜짐":"꺼짐","toggleMusic()",musicTimer?"primary":"")}</div>
  <div class="item">경기 컷신 건너뛰기 ${btn(fast?'켜짐':'꺼짐','fast=!fast;settings()',fast?'primary':'')}</div>
  <div class="item">전체 화면 ${btn(icon('expand')+' 전환','expand()')}</div>
  <p>진행 상황은 이 브라우저에 자동 저장됩니다. 새 계약에 서명할 때 이전 커리어가 교체됩니다.</p>
- ${btn('게임 방법','help()','full')}${$('.shell')?btn('저장 후 타이틀로','save();dismiss();landing()','full'):''}`)
+ ${btn('게임 방법','help()','full')}${$('.shell')?btn('저장 후 타이틀로','returnToMain()','full'):''}`)
 }
 function help(){
  modal('게임 방법',`<div class="guide">${[
  ['감독으로 부임하기','에이전트에게 이름과 국적을 알려 주세요. 리그와 구단을 고르고 계약서에 서명하면 커리어가 시작됩니다.'],
- ['경기장 감독실','홈의 구단 캠퍼스에서 경기장을 누르세요. 전술판에서 선발을 조정하고, 책상에서 훈련을 계획하세요. 유니폼을 누르면 선수단과 주장단을 볼 수 있습니다. 캠퍼스로 버튼이나 Esc 키로 돌아가세요.'],
+ ['구단 캠퍼스','지도에서 팀 관리와 리그 센터를 바로 열 수 있습니다. 클럽 시설은 시설 관리, 이적 시장은 훈련장, 감독 서재는 숙소에서 찾으세요. 상단 로고를 누르면 캠퍼스로 돌아옵니다.'],
+ ['경기장 감독실','구단 캠퍼스에서 경기장을 누르세요. 전술판에서 선발을 조정하고, 책상에서 훈련을 계획하세요. 유니폼을 누르면 선수단과 주장단을 볼 수 있습니다. 캠퍼스로 버튼이나 Esc 키로 돌아가세요.'],
  ['선발과 전술 정하기','팀 → 전술에서 선수를 드래그해 위치를 옮기거나 두 선수를 차례로 선택해 교체하세요. 상대와의 전력 차이에 맞춰 공격과 압박을 조정하세요.'],
  ['구단 운영하기','이적료와 시설비는 같은 예산에서 지출됩니다. 매 분기 구단 수입에서 임대 분담금을 반영한 13주치 주급과 수당을 뺀 금액이 정산됩니다.'],
  ['분기 훈련과 주장단','경기 진행을 누르면 각 분기의 훈련을 선택할 수 있습니다. 팀에서 주장단을 정하고 커리어에서 감독 능력치 성장을 확인하세요.'],['시즌 진행하기','홈에서 한 분기씩 또는 시즌 끝까지 진행하세요. 리그 승점은 승리 3점, 무승부 1점입니다. 같은 승점은 득실차, 다득점, 예상 순위 순으로 나뉩니다.'],
@@ -80,7 +82,7 @@ function landing(){
  <div class="intro">${copy}</div>
  <div class="startButtons">${btn(icon('play',16)+(resumed?'이어하기':'새 커리어 시작')+icon('arrow',23),resumed?'resume()':'begin()','primary start')}
  ${resumed?btn(icon('plus')+'새 커리어','begin()','outline'):btn(icon('book')+'게임 방법','help()','outline')}</div></div></section>`).join('')}
- <footer><div id="progress"></div><button id="scroll" onclick="goSlide((slide+1)%3)"></button><span>PIXEL EDITION　 v2.2</span></footer></div>`
+ <footer><div id="progress"></div><button id="scroll" onclick="goSlide((slide+1)%3)"></button><span>PIXEL EDITION　 v2.5</span></footer></div>`
  updateSlide($('.landing'))
 }
 let draft,stage,staying=false
