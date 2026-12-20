@@ -1,8 +1,8 @@
-# FINAL WHISTLE · v2.5 픽셀 에디션
+# FINAL WHISTLE · v2.5.1 픽셀 에디션
 
-**[▶ ChatGPT Sites에서 v2.5 플레이](https://final-whistle-pixel.gardenskink32768.chatgpt.site/)**　·　[v2.5 오프라인 ZIP 다운로드](https://github.com/Codex-Community-Korea/C06-HEAL/archive/refs/heads/main.zip)　·　[플레이 가이드](docs/guide.md)
+**[▶ ChatGPT Sites에서 v2.5.1 플레이](https://final-whistle-pixel.gardenskink32768.chatgpt.site/)**　·　[v2.5.1 오프라인 ZIP 다운로드](https://github.com/Codex-Community-Korea/C06-HEAL/archive/refs/heads/main.zip)　·　[플레이 가이드](docs/guide.md)
 
-[![FINAL WHISTLE v2.5 시작 화면 — 클릭해서 게임 시작](docs/screenshots/v25-title.jpg)](https://final-whistle-pixel.gardenskink32768.chatgpt.site/)
+[![FINAL WHISTLE v2.5.1 시작 화면 — 클릭해서 게임 시작](docs/screenshots/v25-title.jpg)](https://final-whistle-pixel.gardenskink32768.chatgpt.site/)
 
 **7개 리그 · 138개 구단 · 한 시즌 약 15분**
 
@@ -10,7 +10,13 @@
 
 > **Campus War · AI Game Build**　2026년 12월 20일 · 서울대학교 39동 · C조 C06 HEAL
 
-## v2.5 플레이 방법
+## 전술 보드 열기
+
+**감독 데스크 하단 → 전술 보드 열기**, **경기장 → 전술판**, **훈련장 → 전술판** 중 어디로 들어가도 같은 **팀 관리 → 전술 · 라인업** 화면이 열립니다.
+
+포메이션과 선발을 바꾸면 세 곳에 똑같이 반영됩니다. 왼쪽 위의 돌아가기 버튼이나 Esc를 누르면 보드를 열었던 장소로 돌아갑니다.
+
+## v2.5.1 플레이 방법
 
 상단의 플레이 링크나 시작 화면을 누르면 설치 없이 바로 시작할 수 있습니다.
 

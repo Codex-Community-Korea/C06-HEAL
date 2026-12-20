@@ -82,7 +82,7 @@ function landing(){
  <div class="intro">${copy}</div>
  <div class="startButtons">${btn(icon('play',16)+(resumed?'이어하기':'새 커리어 시작')+icon('arrow',23),resumed?'resume()':'begin()','primary start')}
  ${resumed?btn(icon('plus')+'새 커리어','begin()','outline'):btn(icon('book')+'게임 방법','help()','outline')}</div></div></section>`).join('')}
- <footer><div id="progress"></div><button id="scroll" onclick="goSlide((slide+1)%3)"></button><span>PIXEL EDITION　 v2.5</span></footer></div>`
+ <footer><div id="progress"></div><button id="scroll" onclick="goSlide((slide+1)%3)"></button><span>PIXEL EDITION　 v2.5.1</span></footer></div>`
  updateSlide($('.landing'))
 }
 let draft,stage,staying=false

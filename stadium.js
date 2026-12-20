@@ -93,23 +93,22 @@ function officeTool(id){
   modal('트로피 진열장',cabinet())
   return
  }
- if(id!=='board'&&id!=='locker')return floorAction(id)
+ if(id==='board')return openDetail('team',1,id)
+ if(id!=='locker')return floorAction(id)
  stadiumRoom.panel=id
  selected=null
  const pane=$('.officePanel')
  pane.hidden=false
  $('.skyRoom').inert=true
- pane.innerHTML='<div class="panelTitle"><button onclick="closeOfficePanel()">'+icon('back',15)+' '+(stadiumRoom.place==='stadium'?'감독실로':'구조도로')+'</button><h2>'+(id==='board'?'전술판':'선수단')+'</h2></div><div class="officeContent"></div>'
+ pane.innerHTML='<div class="panelTitle"><button onclick="closeOfficePanel()">'+icon('back',15)+' '+(stadiumRoom.place==='stadium'?'감독실로':'구조도로')+'</button><h2>선수단</h2></div><div class="officeContent"></div>'
  paintOfficePanel()
  pane.scrollTop=0;pane.querySelector('button').focus({preventScroll:true})
 }
 function paintOfficePanel(){
  const pane=$('.officePanel'),scroll=pane.scrollTop
  const content=$('.officeContent')
- if(stadiumRoom.panel==='detail'){paintDetail(content)}else if(stadiumRoom.panel==='board'){
-  content.innerHTML=tactics()
-  bindPitch()
- }else{
+ if(stadiumRoom.panel==='detail')paintDetail(content)
+ else{
   const lineOrder=p=>g.line.includes(p.id)?g.line.indexOf(p.id):100-p.ovr+11
   const ordered=squad().sort((a,b)=>lineOrder(a)-lineOrder(b))
   content.innerHTML=captains(true)+
