@@ -137,7 +137,7 @@ function score(a,b,knockout=false){
   const t=teamStats(),opp=g.ratings[a===id?b:a]
   const tactic=[t.mid>=opp?1.8:-1,t.atk>=opp?1:2,t.atk>t.mid?2.5:0][g.attack]
   const press=[t.def<opp?2.5:.7,.8,t.mid>=opp?2:-1][g.defense]
-  return {...t,atk:t.atk+tactic+(g.defense===2?1:0)-(g.defense===0?1:0),def:t.def+press}
+  return {...t,atk:t.atk+kickEffect()+tactic+(g.defense===2?1:0)-(g.defense===0?1:0),def:t.def+press}
  }
  const home=strength(a),away=strength(b)
  const goals=(s,t,bias)=>poisson(1.25*Math.exp((s.atk-t.def)*.055+(s.mid-t.mid)*.027+bias))
@@ -227,7 +227,7 @@ function quarter(){
  settleLoans()
  changes.forEach(s=>news('이적 확정  ·  '+s))
  news(g.q+'분기 종료  ·  '+me().name+' 리그 '+place+'위, 승점 '+g.table[g.id].points)
- g.report={start,place,bonus:g.earned-prevB,trust:g.trust-prevT,rep:g.rep-prevR,income,expense,changes,training:g.plan[g.q-1],gains:g.skills.map((v,i)=>v-g.startSkills[i]),injuries:g.injuries,development:g.development,extra:g.allowances}
+ g.report={...quarterMood(g.played.slice(start)),start,place,bonus:g.earned-prevB,trust:g.trust-prevT,rep:g.rep-prevR,income,expense,changes,training:g.plan[g.q-1],gains:g.skills.map((v,i)=>v-g.startSkills[i]),injuries:g.injuries,development:g.development,extra:g.allowances}
 }
 function playersCount(id){return rosters[id][3].length+(g.delta?.[id]||0)}
 function changeClub(p,dest){

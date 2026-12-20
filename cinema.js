@@ -1,9 +1,9 @@
 // A single pitch-side tracking shot. Units are metres.
-function cinema(color,q,done){
+function cinema(color,q,done,{w,d,l,mood}){
  $('#toast').classList.remove('on')
  const film=document.createElement('div')
  film.className='film'
- film.innerHTML=`<div class="filmBar"><div class="row"><div>${kicker('MATCHDAY　/　Q'+q)}<h2>${me().name} · ${q}분기</h2></div>${btn('건너뛰기 '+icon('arrow'),'','skip')}</div></div><progress max="6000" value="0"></progress>`
+ film.innerHTML=`<div class="filmBar"><div class="row"><div>${kicker('MATCHDAY　/　Q'+q)}<h2>${me().name} · ${q}분기 · ${w}승 ${d}무 ${l}패</h2></div>${btn('건너뛰기 '+icon('arrow'),'','skip')}</div></div><progress max="6000" value="0"></progress>`
  document.body.append(film)
  app.inert=true
  let view,ended=false,frame,start
@@ -17,7 +17,7 @@ function cinema(color,q,done){
  film.querySelector('button').onclick=finish
  document.addEventListener('keydown',skip)
  try{
-  view=stadium(color)
+  view=stadium(color,mood)
   film.prepend(view.canvas)
  }catch(e){
   console.warn('3D 경기장 대신 정지 화면 사용',e)
@@ -35,10 +35,10 @@ function cinema(color,q,done){
  }
  frame=requestAnimationFrame(tick)
 }
-function stadium(color){
+function stadium(color,mood){
  const T=THREE,scene=new T.Scene(),cam=new T.PerspectiveCamera(54,innerWidth/innerHeight,.035,240)
- const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})
- renderer.setPixelRatio(Math.min(1,1152/innerWidth))
+ const renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'})
+ renderer.setPixelRatio(Math.min(.75,448/Math.max(innerWidth,innerHeight)))
  renderer.setSize(innerWidth,innerHeight,false)
  scene.background=new T.Color(0x172c4a)
  scene.fog=new T.FogExp2(0x536881,.0057)
@@ -206,6 +206,33 @@ function stadium(color){
    l.arm.rotation.z=l.s*(.16+.15*point)
    l.arm.rotation.x=.1+raise*(1.36+.17*Math.sin(t*7))
    l.elbow.rotation.x=.32+raise*(l.s>0?-.09:1.3)
+  }
+  // Blend from the sideline shot into the manager's reaction.
+  const react=ease(2.6,3.6,t),beat=Math.sin(8*t)
+  if(mood==='win'){
+   boss.body.position.y=.89+react*.13*Math.max(0,beat)
+   boss.head.rotation.x=-.16*react
+   for(const l of boss.limbs){
+    l.arm.rotation.z=l.s*(.16+react*2.35)
+    l.arm.rotation.x=.25*react
+    l.elbow.rotation.x=.28+react*(.68+.4*beat)
+   }
+  }else if(mood==='loss'){
+   boss.head.rotation.x=-.52*react
+   boss.head.rotation.y=.26*react*Math.sin(4*t)
+   boss.body.rotation.x=-.05-.32*react
+   for(const l of boss.limbs){
+    l.arm.rotation.x=.36*react
+    l.arm.rotation.z=.12*l.s
+    l.elbow.rotation.x=.12
+   }
+  }else{
+   boss.head.rotation.y=.4*Math.sin(t*3)
+   for(const l of boss.limbs){
+    l.arm.rotation.z=l.s*(.16+.85*react)
+    l.arm.rotation.x=.54*react
+    l.elbow.rotation.x=.3+react*(1+.22*beat)
+   }
   }
   const angle=swing*1.22-.24*ease(4.1,6,t)
   const dist=3.25*ease(1.95,3.3,t)-.74*ease(4.2,6,t)

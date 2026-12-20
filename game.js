@@ -5,10 +5,12 @@ const title=(s,text='')=>`<div class="row"><h3>${s}</h3>${text}</div>`
 const panel=(body,cls='')=>`<div class="panel ${cls}">${body}</div>`
 const tabs=arr=>`<div class="tabs">${arr.map((s,i)=>btn(s,'nav(page,'+i+')',tab===i?'active':'')).join('')}</div>`
 function nav(p,t=0){
+ if(stadiumRoom)exitStadium(true)
  bounds={};room=-1;page=p;tab=t;selected=null;filter='전체';query='';sortField='ovr';limit=40;affordable=false;zoom=1;roundIndex=Math.min(g.played.length,g.schedule.length-1)
  render();window.scrollTo(0,0)
 }
 function render(){
+ if(stadiumRoom?.panel){paintOfficePanel();return}
  const scroll=window.scrollY
  app.innerHTML=`<div class="shell"><aside>${logo}
  <div class="identity">${crest(g.id,46)}<div><b>${me().name}</b><small>${safe(g.name)} 감독</small></div></div>
@@ -24,12 +26,12 @@ function commit(msg){save();render();if(msg)toast(msg)}
 function home(){
  const m=g.schedule[g.played.length]?.find(p=>p.includes(g.id))
  const next=m?`<div class="versus">${m.map(id=>`<div>${crest(id,68)}${clubs[id].name}</div>`).join('<i>VS</i>')}</div>`:`<div class="center"><h2>${rank()===1?'리그 우승!':'시즌 종료 · '+rank()+'위'}</h2><p>${g.table[g.id].points}점 · ${g.table[g.id].w}승 ${g.table[g.id].d}무 ${g.table[g.id].l}패</p></div>`
- return `<div class="grid homeGrid"><div class="panel match">
+ return `<div class="grid homeGrid">${panel(title('구단 캠퍼스',btn('시설 관리 '+icon('arrow',13),"nav('club')",'flat'))+campus(false),'mapCard')}<div class="panel match">
  ${kicker(m?'NEXT MATCH　 /　 R'+(g.played.length+1):'SEASON COMPLETE')}${next}
  ${planStrip()}<div class="row"><div class="quarters">${g.splits.map((n,i)=>`<span class="${i<g.q?'done':i===g.q?'now':''}">${i+1}분기</span>`).join('')}</div>
  <div>${m?btn(icon('play',16)+(g.q+1)+'분기 '+g.splits[g.q]+'경기 진행','play(false)','primary full')+btn((g.q?'남은 시즌':'시즌 전체')+' 진행 '+icon('arrow',15),'play(true)','flat full'):btn('시즌 결산 '+icon('arrow'),'settle()','primary full')}</div></div></div>
  ${homeSummary()}
- ${panel(title('구단 캠퍼스',btn('시설 관리 ↗',"nav('club')",'flat'))+campus(false))}
+ 
  ${financeSummary()}
  ${panel(title('토너먼트 일정')+g.events.map((e,i)=>btn(e.name+' · '+eventText(e)+icon('arrow'),"nav('league',"+(i+2)+")",'full')).join(''))}
  ${panel(title('최신 소식')+g.news.slice(0,4).map(n=>`<p>${safe(n.msg)}</p>`).join('')+(!g.q?'<p>이적 시장 개장 · '+(army()?'입대 선수만 합류할 수 있습니다.':marketList()[0]?.name+' 등 영입 협상 가능')+'</p>':''))}
@@ -50,13 +52,13 @@ function runPlan(all){
  playing=true
  const start=g.played.length
  function run(){
-  quarter();save()
   if(all&&g.q<4)step()
   else{playing=false;nav('home');report(start)}
  }
  function step(){
+  quarter();save()
   if(fast)run()
-  else cinema(me().color,g.q+1,run)
+  else cinema(me().color,g.q,run,g.report)
  }
  step()
 }
@@ -69,7 +71,7 @@ function report(start){
  const ms=g.played.slice(start).map(r=>r.find(mine)),w=ms.filter(m=>m.winner===g.id).length,d=ms.filter(m=>m.winner==null).length
  const r=g.report
  modal((g.q===4?'시즌 종료':g.q+'분기 종료')+' · '+rank()+'위',`<div class="stats">${stat('리그 전적',w+'승 '+d+'무 '+(ms.length-w-d)+'패')+stat('승점',g.table[g.id].points)+stat('이번 시즌 보너스',money(g.earned))}</div>
- ${g.cups.some(c=>c.year===g.year)?'<div class="champions">'+g.cups.filter(c=>c.year===g.year).map(c=>'<h3>'+c.name+' 우승!</h3>').join('')+'</div>':''}
+ ${g.cups.some(c=>c.year===g.year)?'<div class="champions">'+g.cups.filter(c=>c.year===g.year).map(c=>'<h3>'+cupArt(c.name)+c.name+' 우승!</h3>').join('')+'</div>':''}
  <p>최근 분기 · 신뢰 ${fmt(r.trust)} / 명성 ${fmt(r.rep)} / 운영 수지 ${money(r.income-r.expense)}</p>
  ${g.events.map(e=>line(e.name,eventText(e))).join('')}
  ${trainingReport(r)}<details><summary>리그 경기 결과 · ${ms.length}경기</summary>${ms.map((m,i)=>matchRow(m,'R'+(start+i+1))).join('')}</details>
@@ -94,8 +96,8 @@ function changeJob(){
  dismiss();staying=true;draft={name:g.name,nation:g.nation,l:me().l};onboard(2)
 }
 function campus(facility){
- const pins=facility?[[23,27,'상업 센터',4],[58,35,'회복 센터',0],[81,42,'트레이너실',1],[28,72,'유소년 아카데미',2],[81,73,'스카우트실',3]]:[[23,25,'경기장','team',1],[67,32,'클럽하우스','club',0],[26,71,'훈련장 · 이적','market',0],[80,72,'숙소 · 커리어','career',0]]
- return `<div class="mapFrame"><div id="map"><img src="assets/campus.png" alt="경기장과 클럽하우스, 훈련장, 숙소가 있는 구단 전경" draggable="false">${pins.map(([x,y,t,p,i])=>`<button class="pin" style="left:${x}%;top:${y}%" onclick="${facility?'enterRoom('+p+','+x+','+y+')':"nav('"+p+"',"+i+")"}">${t}</button>`).join('')}</div>
+ const pins=facility?[[83,75,'상업 센터',4],[17,25,'회복 센터',0],[17,75,'트레이너실',1],[50,50,'유소년 아카데미',2],[83,25,'스카우트실',3]]:[[25,23,'경기장','stadium',1],[75,23,'클럽하우스','club',0],[25,73,'훈련장 · 이적','market',0],[75,73,'숙소 · 커리어','career',0]]
+ return `<div class="mapFrame"><div id="map"><img src="assets/${facility?'club':'campus'}.png" alt="${facility?"클럽하우스 구조도":"구단 전경"}" draggable="false">${pins.map(([x,y,t,p,i])=>`<button data-place="${p}" class="pin ${p==='stadium'?'stadiumPin':''}" style="left:${x}%;top:${y}%" onclick="${facility?'enterRoom('+p+','+x+','+y+')':"openStadium('"+p+"')"}">${facility?'':icon(p,16)}${t}</button>`).join('')}</div>
  ${facility?'<div class="zoom">'+circle('minus','축소','scaleMap(-.5)')+circle('plus','확대','scaleMap(.5)')+'</div>':''}</div>`
 }
 function scaleMap(d){
@@ -103,6 +105,14 @@ function scaleMap(d){
  $('#map').style.transform='scale('+zoom+')'
 }
 function bindMap(){
+ if(page==='home'){
+  $('#map img').onclick=e=>{
+   const r=e.currentTarget.getBoundingClientRect()
+   const x=(e.clientX-r.x)/r.width,y=(e.clientY-r.y)/r.height
+   const area=(y>=.5?2:0)+(x>=.5?1:0)
+   $('#map').querySelectorAll('.pin')[area].click()
+  }; return
+ }
  if(page!=='club')return
  const map=$('#map')
  if(room>=0){

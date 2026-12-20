@@ -15,6 +15,7 @@ const owned=id=>players(id).filter(p=>!p.loan&&!p.listed)
 const clubRep=()=>Math.round(clamp((g.ratings[g.id]-55)*2+g.rep*.3))
 function addSkill(i,n=1){g.skills[i]=clamp(g.skills[i]+n)}
 function setupManager(fresh=false){
+ g.kickers??=[null,null,null]
  g.skills??=[45,44,40,40,45]
  g.coachAge??=34
  g.loanLog??=[]
@@ -23,7 +24,7 @@ function setupManager(fresh=false){
  g.since??=g.year
  if(fresh||!g.plan){
   Object.assign(g,{plan:[7,7,7,7],cohesion:65,familiar:62,morale:68,losses:0,tempo:1,width:1,transition:1,
-   mentality:fresh?2:g.mentality*2,training:null,leaders:[],prevXI:[...g.line],prevShape:null,turnover:0,development:[],lastTraining:[]})
+   mentality:fresh?2:g.mentality*2,training:null,leaders:[],kickers:[null,null,null],prevXI:[...g.line],prevShape:null,turnover:0,development:[],lastTraining:[]})
   g.prevShape=shapeKey()
  }
  for(const p of squad())preparePlayer(p)
@@ -185,6 +186,7 @@ function negotiate(p,terms,option=false){
  if(option){
   if(!loan||loan.borrower!==g.id||!loan.option||loan.service)return '완전 영입 옵션이 없습니다.'
  }else if(denyTransfer(p))return denyTransfer(p)
+ if(!option&&dealStatus(p).reason)return dealStatus(p).reason
  const t=terms,ask=contractAsk(p,t.role)
  if(!Number.isInteger(t.role)||!ask.wage||Object.values(t).some(n=>!Number.isFinite(n)||n<0)||!Number.isInteger(t.years)||t.years<1||t.years>5||t.sell>30)return '계약 조건을 확인하세요.'
  const transfer=option?loan.option:renew?0:price(p)
@@ -196,7 +198,7 @@ function negotiate(p,terms,option=false){
  if(option){closeLoan(p,'완전 영입');sale(p,g.id,transfer)}
  else if(!renew)sale(p,g.id,transfer)
  g.cash-=t.fee
- p.wage=t.wage;p.contract={...t,end:g.year+t.years-1+Number(g.q===4),seller:seller??-1};p.listed=false
+ p.wage=t.wage;p.contract={...t,end:renew?Math.max(g.year,p.contract?.end??g.year)+t.years:g.year+t.years-1+Number(g.q===4),seller:seller??-1};p.listed=false
  preparePlayer(p)
  if(renew)g.renewals++
  else {g.signings++;addSkill(3)}
@@ -304,4 +306,59 @@ function expireContracts(){
   news('최소 인원 보충 · '+p.name+' 긴급 콜업')
  }
  repairLine()
+}
+
+// Recompute from the active tactical instructions and current match fitness.
+function selectionScore(p,slot){
+ const line=group(slot),wide=['LB','RB','LM','RM','LW','RW'].includes(slot)
+ const load=(g.tempo===2)+(g.defense===2)+(wide&&g.width===2)
+ const emphasis=line==='FW'?g.mentality-2:line==='DF'?2-g.mentality:
+  line==='MF'&&g.transition===2?2:0
+ const specialist=(p.pos===slot?1:0)*(Math.max(0,emphasis)+(wide&&g.attack===2?2:0))
+ return p.ovr-2*fit(p,slot)+specialist-(100-condition(p))*(.13+.09*load)-(p.hurt?200:0)
+}
+function recommendedXI(){
+ const pool=squad().filter(p=>!p.hurt&&!p.listed)
+ return slots().map(slot=>{
+  if(!pool.length)return null
+  pool.sort((a,b)=>selectionScore(b,slot)-selectionScore(a,slot))
+  return pool.splice(0,1)[0].id
+ })
+}
+const kicks=['프리킥','코너킥','페널티킥']
+function kickRating(p,i){
+ const preferred=[['CM','CAM','ST'],['LM','RM','LW','RW','CM'],['ST','CF']][i]
+ return Math.round(p.ovr+ (preferred.includes(p.pos)?4:0) - (100-condition(p))*.14)
+}
+function taker(i,xi){
+ const eligible=xi.filter(p=>!p.hurt&&!p.emergency)
+ return eligible.find(p=>p.id===g.kickers?.[i])||
+  eligible.sort((a,b)=>kickRating(b,i)-kickRating(a,i))[0]
+}
+function kickEffect(){
+ const xi=matchPlayers()
+ return mean(kicks.map((_,i)=>{
+  const p=taker(i,xi)
+  return p?clamp(kickRating(p,i)-g.ratings[g.id],-12,12):0
+ }))*.12
+}
+function quarterMood(rounds){
+ const counts=[0,0,0]
+ for(const round of rounds){
+  const m=round.find(m=>m.a===g.id||m.b===g.id)
+  if(m)counts[m.winner===g.id?0:m.winner==null?1:2]++
+ }
+ const [w,d,l]=counts
+ return {w,d,l,mood:w>Math.max(d,l)?'win':l>Math.max(d,w)?'loss':'draw'}
+}
+function dealStatus(p){
+ const own=p.club===g.id,kind=own?'재계약':'영입'
+ const role=p.contract?.role??(p.ovr>=g.ratings[g.id]?2:1)
+ const terms=contractAsk(p,role)
+ terms.sell=own?p.contract?.sell||0:p.club<0?0:terms.sell
+ const fee=own?0:price(p)
+ const reason=denyTransfer(p)||(own&&p.renewed===g.year?'이번 시즌 재계약 완료':
+  g.cash<fee?'이적 예산 부족':!own&&p.ovr>g.ratings[g.id]+10+Math.floor(g.rep/20)?'구단 위상 차이가 큽니다.':'')
+ const instant=!reason&&fee+terms.fee<=g.cash&&(own?p.ovr<=g.ratings[g.id]&&g.morale>=50:p.club<0||p.ovr<=g.ratings[g.id]-2)
+ return {terms,fee,reason,instant,label:reason?kind+' 불가':instant?'즉시 '+kind:kind+' 협상'}
 }

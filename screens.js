@@ -43,20 +43,21 @@ function trainingReport(r){
  ${g.loanLog.filter(l=>l.year===g.year&&l.q===g.q).map(l=>line(l.name+' '+l.result,l.apps+'경기 · +'+l.gain)).join('')}</details>`
 }
 function team(){
- const head=tabs(['스쿼드','전술 · 라인업','유소년','주장단'])
+ const head=tabs(['스쿼드','전술 · 라인업','유소년','주장단','세트피스'])
  if(tab===1)return head+tactics()
  if(tab===2)return head+panel(title('유소년 아카데미','Lv. '+g.levels[2])+(army()?armyNote():'<p>콜업 즉시 1군에 합류합니다. 유소년 훈련은 아카데미와 21세 이하 선수의 성장을 돕습니다.</p>'+playerTable(g.academy,'youth')))
  if(tab===3)return head+captains()
+ if(tab===4)return head+kickPanel()
  const urgent=expiring()
  return head+panel(title('1군 선수단 · '+squad().length+'명',btn('자동 선발',"autoLine();commit('선발을 배치했습니다.')"))+
  (army()?armyNote():urgent.length?`<p class="notice">시즌 말 계약 만료 ${urgent.length}명　${urgent.map(p=>p.name).join(', ')}<br>다음 시즌으로 넘어가면 자유 계약 선수가 됩니다.</p>`:'')+filters()+`<div id="results">${results()}</div>`)
 }
-function captains(){
+function captains(compact=false){
  const list=squad().sort((a,b)=>leadership(b)-leadership(a))
  return panel(title('주장단','리더십 종합 '+Math.round(captainPower()))+
  `<p>주장과 부주장의 리더십과 영향력이 분기마다 조직력과 사기를 높입니다. 2연패부터 매 패배 후 사기 +${Math.round(captainPower()/17)}점이 반영됩니다.</p>
  <div class="grid">${g.leaders.map((id,i)=>`<label class="mini"><small>${i?'부주장':'주장'}</small><select aria-label="${i?'부주장':'주장'}" onchange="chooseLeader(+this.value,${i});commit()">${list.map(p=>`<option value="${p.id}" ${id===p.id?'selected':''}>${p.name} · 리더십 ${leadership(p)}</option>`).join('')}</select></label>`).join('')}</div>
- <div class="table"><table><thead><tr><th>선수</th><th>리더십</th><th>영향력</th><th>선임</th></tr></thead><tbody>${list.map(p=>`<tr><td>${p.name}<small>${p.pos} · ${p.apps||0}경기</small></td><td>${leadership(p)}</td><td>${influence(p)}</td><td>${g.leaders.map((id,i)=>btn(i?'부주장':'주장','chooseLeader('+p.id+','+i+');commit()',id===p.id?'active':'')).join(' ')}</td></tr>`).join('')}</tbody></table></div>`)
+ ${compact?'':`<div class="table"><table><thead><tr><th>선수</th><th>리더십</th><th>영향력</th><th>선임</th></tr></thead><tbody>${list.map(p=>`<tr><td>${p.name}<small>${p.pos} · ${p.apps||0}경기</small></td><td>${leadership(p)}</td><td>${influence(p)}</td><td>${g.leaders.map((id,i)=>btn(i?'부주장':'주장','chooseLeader('+p.id+','+i+');commit()',id===p.id?'active':'')).join(' ')}</td></tr>`).join('')}</tbody></table></div>`}`)
 }
 const presets=[
  ['수비 안정',0,0,0,0,1,0],['역습',1,2,1,0,1,0],['균형',2,1,1,1,1,1],['점유',3,0,1,2,0,1],['공격',4,2,2,1,2,2]
@@ -68,9 +69,12 @@ function segment(key,arr){
 }
 function formationIcon(form){
  const rows=[1,...form.split('-').map(Number)]
- return `<svg viewBox="0 0 66 42" width="56" height="38">${rows.map((n,i)=>Array.from({length:n},(_,j)=>`<circle cx="${(j+.5)*66/n}" cy="${38-34*i/(rows.length-1)}" r="2.5" fill="currentColor"/>`).join('')).join('')}</svg>`
+ return `<svg viewBox="0 0 66 42" width="56" height="38">${rows.map((n,i)=>Array.from({length:n},(_,j)=>`<rect x="${(j+.5)*66/n-2.5}" y="${35-34*i/(rows.length-1)}" width="5" height="5" fill="currentColor"/>`).join('')).join('')}</svg>`
 }
 function tactics(){
+ const picks=recommendedXI(),index=g.line.indexOf(selected)
+ const bench=squad().filter(p=>!g.line.includes(p.id)&&!p.hurt&&!p.listed)
+ const subs=index<0?picks:bench.sort((a,b)=>selectionScore(b,slots()[index])-selectionScore(a,slots()[index])).slice(0,2).map(p=>p.id)
  const s=teamStats(),coords=g.coords||layout(),c=continuity()
  const active=presets.findIndex(a=>tacticsKeys.every((k,i)=>a[i+1]===g[k]))
  const controls=[
@@ -83,15 +87,15 @@ function tactics(){
  `<div class="grid tactical"><div class="panel lineup">${title('선발 라인업',btn('위치 초기화','g.coords=null;commit()','flat')+'<small>11 / 11 선택</small>')}
  <div id="pitch"><div class="pitchLines"></div><small class="direction">공격 방향 ↑</small>${g.line.map((id,i)=>{
   const p=player(id),fitness=Math.round(condition(p))
-  return `<button data-index="${i}" style="left:${coords[i][0]}%;top:${coords[i][1]}%" title="${p.name} · ${p.pos} · 리더십 ${leadership(p)}" class="token ${selected===id?'chosen':''}">
-  <b>${p.ovr}</b><span>${g.leaders[0]===id?'Ⓒ ':''}${p.name}</span><small>${slots()[i]} · ${p.hurt?'부상 '+p.hurt+'경기':'체력 '+fitness}</small><progress max="100" value="${fitness}"></progress></button>`
- }).join('')}</div><p>빈 곳에 끌어 이동하거나 두 선수를 선택해 교체하세요. 부상자는 경기 중 후보가 대신 출전합니다.</p>${btn('자동 선발',"autoLine();selected=null;commit()",'full')}</div>
+  return `<button data-index="${i}" style="left:${coords[i][0]}%;top:${coords[i][1]}%" title="${p.name} · ${p.pos} · 리더십 ${leadership(p)}" class="token ${picks[i]===id?"recommended":""} ${selected===id?'chosen':''}">
+  <b>${p.ovr}</b><span>${picks[i]===id?"★ ":""}${g.leaders[0]===id?'Ⓒ ':''}${p.name}</span><small>${slots()[i]} · ${p.hurt?'부상 '+p.hurt+'경기':'체력 '+fitness}</small><progress max="100" value="${fitness}"></progress></button>`
+ }).join('')}</div><p><em>★ 전술·체력 추천</em>　선발을 고르면 해당 위치의 추천 후보가 표시됩니다. 빈 곳에 끌어 이동하거나 두 선수를 선택해 교체하세요. 부상자는 경기 중 후보가 대신 출전합니다.</p>${btn('자동 선발',"autoLine();selected=null;commit()",'full')}</div>
  ${panel(title('팀 전력','OVR '+Math.round(s.ovr))+['atk','def','mid'].map((k,i)=>meter(['공격력','수비력','점유력'][i],Math.round(s[k]))).join('')+
  `<div class="compact">${meter('조직력',c.cohesion)+meter('숙련도',c.familiar)+meter('사기',g.morale)}</div><h3>포메이션</h3>
  <div class="segment forms">${Object.keys(formations).map(form=>btn(formationIcon(form)+form,"g.form='"+form+"';autoLine();selected=null;commit()",g.form===form?'active':'')).join('')}</div>
  <h3>형태 지시</h3>${controls.map(([name,arr],i)=>'<small class="controlName">'+name+'</small>'+segment(tacticsKeys[i],arr)).join('')}
  <p class="notice">빠른 템포와 전방 압박은 체력 소모를 늘립니다. 넓게 펼치면 공격력이 오르고, 점유 유지는 중원에 유리합니다.</p>`,'instruct')}</div>
- ${panel(title('교체 명단',selected!=null?player(selected).name+' 선택 중':'')+`<div class="bench">${squad().filter(p=>!g.line.includes(p.id)).map(p=>btn(p.pos+'　'+p.name+'　'+p.ovr+' · '+(p.hurt?'부상':Math.round(condition(p))+'%'),'swap('+p.id+')',selected===p.id?'active':'')).join('')}</div>`)}`
+ ${panel(title('교체 명단',selected!=null?player(selected).name+' 선택 중':'')+`<div class="bench">${squad().filter(p=>!g.line.includes(p.id)).map(p=>btn((subs.includes(p.id)?'★ ':'')+p.pos+'　'+p.name+'　'+p.ovr+' · '+(p.hurt?'부상':Math.round(condition(p))+'%'),'swap('+p.id+')',selected===p.id?'active':subs.includes(p.id)?'recommended':'')).join('')}</div>`)}`
 }
 function listPlayer(id){
  const p=player(id)
@@ -129,10 +133,10 @@ function results(){
 }
 function playerActions(p,mode,i){
  if(mode==='youth')return btn('콜업','promote('+i+')','primary')
- if(mode==='market'&&!tab)return btn('영입','bid('+p.id+')','',price(p)>g.cash)+' '+btn('임대 영입','loanForm('+p.id+')','',p.club===-1)
+ if(mode==='market'&&!tab)return dealButton(p)+' '+btn('임대 영입','loanForm('+p.id+')','',p.club===-1)
  if(mode==='market')return btn('임대 방출','loanForm('+p.id+')','',p.listed||!canRelease(p))
  if(p.loan)return btn(p.loan.service?'복무 현황':'임대 현황',"nav('market',"+(army()?0:2)+")")
- return btn('재계약','bid('+p.id+')')+' '+btn(p.listed?'등록 취소':'방출 등록','listPlayer('+p.id+')',p.listed?'active':'',!canRelease(p))
+ return dealButton(p)+' '+btn(p.listed?'등록 취소':'방출 등록','listPlayer('+p.id+')',p.listed?'active':'',!canRelease(p))
 }
 function playerTable(ps,mode){
  const incoming=mode==='market'&&!tab
@@ -180,20 +184,25 @@ function loanList(history){
 }
 function bid(id,option=false,role=null){
  const p=player(id),renew=p.club===g.id&&!option
+ if(!option){
+  const status=dealStatus(p)
+  if(status.reason)return modal(status.label,'<p>'+status.reason+'</p>')
+  if(status.instant&&role==null)return quickDeal(p,status)
+ }
  const a=contractAsk(p,role??p.contract?.role??(p.ovr>=g.ratings[g.id]?2:1))
  const fee=renew?0:option?p.loan.option:price(p)
  modal(renew?'재계약 협상':'영입 협상',title(p.name,p.age+'세 · OVR '+p.ovr)+
  `<p>구단 명성 ${clubRep()} · 협상 ${g.skills[3]} · 이적료 ${money(fee)}</p>
- <form class="deal" onsubmit="event.preventDefault();completeBid(${id},${option},this)" oninput="contractQuote(${fee},this)">
+ <form class="deal" data-player="${id}" data-renew="${renew}" onsubmit="event.preventDefault();completeBid(${id},${option},this)" oninput="contractQuote(${fee},this)">
  ${selectField('role','선수단 지위',roles.map((x,i)=>[i,x]),a.role)}
- ${field('years','계약 기간 (시즌)',a.years,1,5,1)}
+ ${field('years',renew?'연장 기간 (시즌)':'계약 기간 (시즌)',a.years,1,5,1)}
  ${field('wage','주급 (만 원)',a.wage,1,1000000,1)}
  ${field('fee','계약금 (억 원)',a.fee)}
  ${field('buyout','바이아웃 (억 원 · 0은 없음)',a.buyout)}
  ${field('app','출전 수당 (만 원 / 경기)',a.app)}
  ${field('bonus','목표 달성 보너스 (억 원)',a.bonus)}
  ${field('sell','셀온 (다음 이적료의 %)',renew?p.contract?.sell||0:p.club<0?0:a.sell,0,30,1)}
- <small class="span">요구 주급 ${a.wage.toLocaleString()}만 원 · 희망 계약 ${a.years}시즌 · 약속 출전 분기당 ${[0,1,4,6][a.role]}경기<br>지위를 바꾸면 제안이 초기화됩니다. 계약은 ${g.q===4?'다음':'이번'} 시즌부터 적용됩니다.</small>
+ <small class="span">요구 주급 ${a.wage.toLocaleString()}만 원 · 희망 계약 ${a.years}시즌 · 약속 출전 분기당 ${[0,1,4,6][a.role]}경기<br>지위를 바꾸면 제안이 초기화됩니다. ${renew?'기존 '+p.contract.end+'년 만료일에서 연장합니다.':'계약은 '+(g.q===4?'다음':'이번')+' 시즌부터 적용됩니다.'}</small>
  <small class="span">바이아웃이 가치 이하이면 자동 이적할 수 있습니다. 셀온은 다음 이적료에서 공제됩니다.</small>
  <p class="span" id="quote"></p><div class="error span" role="alert"></div><button class="primary span">계약 확정</button></form>`)
  const form=popup.querySelector('form')
@@ -202,10 +211,49 @@ function bid(id,option=false,role=null){
 }
 function contractQuote(fee,form){
  const t=values(form)
- $('#quote').textContent='즉시 지출 '+money(fee+t.fee)+' · 계약 후 예산 '+money(g.cash-fee-t.fee)+' · 분기 급여 '+money(t.wage*13/10000)
+ const p=player(+form.dataset.player)
+ $('#quote').textContent=(form.dataset.renew==='true'?'만료 '+(p.contract.end+t.years)+'년 · ':'')+'즉시 지출 '+money(fee+t.fee)+' · 계약 후 예산 '+money(g.cash-fee-t.fee)+' · 분기 급여 '+money(t.wage*13/10000)
 }
 function completeBid(id,option,form){
  const error=negotiate(player(id),values(form),option)
  if(error){form.querySelector('.error').textContent=error;return}
  dismiss();commit('계약 완료 · '+player(id).name)
+}
+
+function dealButton(p){
+ const {reason,instant,label}=dealStatus(p)
+ return btn(label,'bid('+p.id+')',reason?'blocked':instant?'direct':'')+(reason?'<small>'+reason+'</small>':'')
+}
+function quickDeal(p,{terms:t,fee,label}){
+ const own=p.club===g.id
+ const end=own?p.contract.end+t.years:g.year+t.years-1+Number(g.q===4)
+ modal(label,title(p.name,roles[t.role])+
+  line('계약 만료',(own?p.contract.end+'년 → ':'')+end+'년')+
+  line('주급',t.wage+'만 원')+line('이적료 / 계약금',money(fee)+' / '+money(t.fee))+
+  line('출전 수당 / 보너스',t.app+'만 원 / '+money(t.bonus))+
+  line('바이아웃 / 셀온',money(t.buyout)+' / '+t.sell+'%')+
+  line('계약 후 예산',money(g.cash-fee-t.fee))+
+  btn('조건 조정',`bid(${p.id},false,${t.role})`,'full')+
+  btn(label+' 확정',`confirmQuick(${p.id})`,'primary full'))
+}
+function confirmQuick(id){
+ const p=player(id),status=dealStatus(p)
+ if(!status.instant)return bid(id)
+ const error=negotiate(p,status.terms)
+ if(error)return modal('계약 확인','<p>'+error+'</p>')
+ dismiss();commit('계약 완료 · '+p.name)
+}
+function kickPanel(){
+ const xi=matchPlayers()
+ return panel(title('세트피스 키커','선발 11명')+
+  '<p>선발에서 빠지거나 부상으로 결장하면 해당 경기의 출전 선수 중 적합도가 가장 높은 선수가 대신 찹니다. 키커의 체력, 포지션과 OVR이 공격력에 반영됩니다.</p>'+
+  kicks.map((name,i)=>{
+   const p=taker(i,xi),id=g.kickers[i]
+   const list=g.line.map(player).sort((a,b)=>kickRating(b,i)-kickRating(a,i))
+   return `<label class="kickRow">${name}<select aria-label="${name} 키커" onchange="g.kickers[${i}]=this.value===''?null:+this.value;commit()">
+    <option value="">자동 선택</option>
+    ${id!=null&&!g.line.includes(id)?`<option selected disabled>${player(id)?.name||'미등록'} · 선발 제외</option>`:''}
+    ${list.map(x=>`<option value="${x.id}" ${id===x.id?'selected':''} ${x.hurt?'disabled':''}>${x.name} · ${x.pos} · ${x.hurt?'부상':kickRating(x,i)}</option>`).join('')}
+    </select><small>${id!=null&&id!==p?.id?'자동 대체':'현재 키커'} · ${p?.name||'없음'}</small></label>`
+  }).join(''))
 }

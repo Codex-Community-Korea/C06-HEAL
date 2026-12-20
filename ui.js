@@ -1,27 +1,9 @@
 const $=s=>document.querySelector(s),app=$('#app'),popup=$('#popup')
-const paths={
- play:'M6 4v16l14-8Z',arrow:'M4 12h16m-7-7 7 7-7 7',back:'M20 12H4m7 7-7-7 7-7',
- mute:'M3 9h4l5-5v16l-5-5H3zM16 10l5 5m0-5-5 5',sound:'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14',
- expand:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',close:'M5 5l14 14M19 5 5 19',
- book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
- down:'m6 9 6 6 6-6',home:'M3 10l9-7 9 7v11h-6v-7H9v7H3Z',
- team:'M16 21v-2a5 5 0 00-5-5H7a5 5 0 00-5 5v2M13 7a4 4 0 11-8 0 4 4 0 018 0M17 4q6 3 0 7m1 4q4 1 4 6',
- club:'M3 21V7l9-4 9 4v14ZM8 10h1m6 0h1m-8 4h1m6 0h1m-6 7v-4h4v4',
- market:'M3 7h18l-5-5M21 17H3l5 5',
- league:'M6 3h12v7a6 6 0 01-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 4v5m-5 0h10',
- career:'M18 9a6 6 0 11-12 0 6 6 0 0112 0M8 14l-1 8 5-3 5 3-1-8',
- check:'m4 12 5 5L20 6',gear:'M9.5 3l.5-1h4l.8 2.4 2.5 1.5 2.6-.4 2 3.5-1.8 2v2l1.8 2-2 3.5-2.6-.4-2.5 1.5L14 22h-4l-.8-2.4-2.5-1.5-2.6.4-2-3.5 1.8-2v-2l-1.8-2 2-3.5 2.6.4 2.5-1.5Z M15.5 12a3.5 3.5 0 11-7 0 3.5 3.5 0 017 0',
- exit:'M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5',plus:'M12 4v16M4 12h16',minus:'M4 12h16',
- field:'M2 5h20v14H2zM12 5v14M15 12a3 3 0 11-6 0 3 3 0 016 0M2 9h3v6H2m20-6h-3v6h3'
-}
-const icon=(key,size=20)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${key==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[key]}"/></svg>`
-const mark=`<svg class="mark" viewBox="0 0 90 42" aria-label="FW"><path fill="var(--lime)" d="M12 3h34l-4 9H19l-2 5h19l-4 9H14l-5 13H0z"/><path fill="white" d="M49 3h10l-9 23L63 9h8l-2 16L80 3h10L70 39H58l2-15-12 15H35z"/></svg>`
-const logo=`<span class="logo">${mark}<span>FINAL WHISTLE</span></span>`
 const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(label,action,cls='',off=false)=>`<button class="${cls}" onclick="${action}" ${off?'disabled':''}>${label}</button>`
 const circle=(i,title,fn)=>`<button class="circle" aria-label="${title}" title="${title}" onclick="${fn}">${icon(i)}</button>`
 const dismiss=()=>popup.close()
-const key='fw-career-v1'
+const key='fw-career-v2'
 let audioOn=false,ctx,fast=false,timer,saveOk=true
 function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
@@ -72,6 +54,7 @@ function settings(){
 function help(){
  modal('게임 방법',`<div class="guide">${[
  ['감독으로 부임하기','에이전트에게 이름과 국적을 알려 주세요. 리그와 구단을 고르고 계약서에 서명하면 커리어가 시작됩니다.'],
+ ['경기장 감독실','홈의 구단 캠퍼스에서 경기장을 누르세요. 전술판에서 선발을 조정하고, 책상에서 훈련을 계획하세요. 유니폼을 누르면 선수단과 주장단을 볼 수 있습니다. 캠퍼스로 버튼이나 Esc 키로 돌아가세요.'],
  ['선발과 전술 정하기','팀 → 전술에서 선수를 드래그해 위치를 옮기거나 두 선수를 차례로 선택해 교체하세요. 상대와의 전력 차이에 맞춰 공격과 압박을 조정하세요.'],
  ['구단 운영하기','이적료와 시설비는 같은 예산에서 지출됩니다. 매 분기 구단 수입에서 임대 분담금을 반영한 13주치 주급과 수당을 뺀 금액이 정산됩니다.'],
  ['분기 훈련과 주장단','경기 진행을 누르면 각 분기의 훈련을 선택할 수 있습니다. 팀에서 주장단을 정하고 커리어에서 감독 능력치 성장을 확인하세요.'],['시즌 진행하기','홈에서 한 분기씩 또는 시즌 끝까지 진행하세요. 리그 승점은 승리 3점, 무승부 1점입니다. 같은 승점은 득실차, 다득점, 예상 순위 순으로 나뉩니다.'],
@@ -91,13 +74,13 @@ function landing(){
  const resumed=previous&&!previous.retired
  app.innerHTML=`<div class="landing" onscroll="updateSlide(this)">
  <header>${logo}${toolsBar()}</header>
- ${[['FOOTBALL MANAGEMENT SIMULATOR','FINAL','WHISTLE','한 시즌 15분, 당신의 전술로 우승을 이끌어라.'],['CLUB MANAGEMENT','YOUR','CLUB','7개 리그, 138개 구단. 나만의 팀을 만들어라.'],['MATCHDAY','YOUR','LEGACY','전술을 완성하고, 트로피로 커리어를 증명하라.']].map(([tag,a,b,copy],i)=>`<section class="hero h${i}">
+ ${[['FOOTBALL MANAGEMENT SIM','FINAL','WHISTLE','한 시즌 15분, 당신의 전술로 우승을 이끌어라.'],['CLUB MANAGEMENT','YOUR','CLUB','7개 리그, 138개 구단. 나만의 팀을 만들어라.'],['MATCHDAY','YOUR','LEGACY','전술을 완성하고, 트로피로 커리어를 증명하라.']].map(([tag,a,b,copy],i)=>`<section class="hero h${i}">
  <div class="heroImage"></div><div class="heroText">${kicker(tag)}
- <h1><span>${a}</span><span>${b}</span></h1>
+ <h1 aria-label="${a} ${b}">${arcadeWord(a,false)}${arcadeWord(b,true)}</h1>
  <div class="intro">${copy}</div>
- <div class="startButtons">${btn(icon('play',18)+(resumed?'이어하기':'새 커리어 시작')+icon('arrow',23),resumed?'resume()':'begin()','primary start')}
+ <div class="startButtons">${btn(icon('play',16)+(resumed?'이어하기':'새 커리어 시작')+icon('arrow',23),resumed?'resume()':'begin()','primary start')}
  ${resumed?btn(icon('plus')+'새 커리어','begin()','outline'):btn(icon('book')+'게임 방법','help()','outline')}</div></div></section>`).join('')}
- <footer><div id="progress"></div><button id="scroll" onclick="goSlide((slide+1)%3)"></button><span>VER. 1.1</span></footer></div>`
+ <footer><div id="progress"></div><button id="scroll" onclick="goSlide((slide+1)%3)"></button><span>PIXEL EDITION　 v2.2</span></footer></div>`
  updateSlide($('.landing'))
 }
 let draft,stage,staying=false

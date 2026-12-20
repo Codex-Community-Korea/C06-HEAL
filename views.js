@@ -22,7 +22,7 @@ function career(){
  <div class="grid">
  ${panel(title('시즌 기록',finished+'시즌 완료')+records.reverse().map(r=>`<div class="timeline"><b>${r.year}</b>　<em>${r.active&&g.q<4?'진행 중':r.rank+'위'}</em><div>${teamLabel(r.id)}</div>
  <small>${r.goal?'목표 '+r.goal+'위 · ':''}${r.w}승 ${r.d}무 ${r.l}패 · 승점 ${r.points}</small></div>`).join(''))}
- ${panel(title('트로피 캐비닛',g.cups.length+'개')+(g.cups.length?g.cups.map(c=>line(icon('league')+' '+c.year+' '+c.name,c.club)).join(''):'<p>아직 비어 있습니다. 리그와 컵 우승에 도전하세요.</p>'))}</div>
+ ${panel(title('트로피 캐비닛',g.cups.length+'개')+cabinet())}</div>
  ${panel(title('마일스톤 '+unlocked+' / 12')+`<div class="awards">${awards.map(([name,d,ok])=>`<div class="award ${ok?'earned':''}">${icon(ok?'check':'league',18)}<div>${name}<small>${d}</small></div></div>`).join('')}</div>`)}`
 }
 const roomButtons=()=>`<div class="rooms">${facilities.map(([name],i)=>btn(name+' <small>Lv.'+g.levels[i]+'</small>','enterRoom('+i+')',room===i?'active':'')).join('')}</div>`
@@ -42,7 +42,7 @@ function club(){
  `<div class="grid facilities">${facilities.map(([name,d],i)=>`<div class="panel facility" id="fac${i}">${title(name,'Lv. '+g.levels[i]+' / 5')}<p>레벨당 ${d}</p>${btn('시설 들어가기 '+icon('arrow',16),'enterRoom('+i+')','full')}</div>`).join('')}</div>`
 }
 function enterRoom(i,x,y){
- const coords=[[58,35],[81,42],[28,72],[81,73],[23,27]]
+ const coords=[[17,25],[17,75],[50,50],[83,25],[83,75]]
  const scene=$('.campusScene'),office=$('#office'),map=$('#map')
  if(!scene)return
  if(room===i)return leaveRoom()
