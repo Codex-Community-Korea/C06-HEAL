@@ -1,8 +1,8 @@
 # FINAL WHISTLE · v2.5 픽셀 에디션
 
-**[▶ ChatGPT Sites에서 v2.2 플레이](https://final-whistle-pixel.gardenskink32768.chatgpt.site/)**　·　[v2.5 오프라인 ZIP 다운로드](https://github.com/Codex-Community-Korea/C06-HEAL/archive/refs/heads/main.zip)　·　[플레이 가이드](docs/guide.md)
+**[▶ ChatGPT Sites에서 v2.5 플레이](https://final-whistle-pixel.gardenskink32768.chatgpt.site/)**　·　[v2.5 오프라인 ZIP 다운로드](https://github.com/Codex-Community-Korea/C06-HEAL/archive/refs/heads/main.zip)　·　[플레이 가이드](docs/guide.md)
 
-[![FINAL WHISTLE v2.2 시작 화면 — 클릭해서 게임 시작](https://raw.githubusercontent.com/Codex-Community-Korea/C06-HEAL/60a438575ff25fa72d54efc4aaea75c7e52032c9/docs/screenshots/title.jpg)](https://final-whistle-pixel.gardenskink32768.chatgpt.site/)
+[![FINAL WHISTLE v2.5 시작 화면 — 클릭해서 게임 시작](docs/screenshots/v25-title.jpg)](https://final-whistle-pixel.gardenskink32768.chatgpt.site/)
 
 **7개 리그 · 138개 구단 · 한 시즌 약 15분**
 
@@ -12,7 +12,7 @@
 
 ## v2.5 플레이 방법
 
-위 ZIP을 내려받아 압축을 모두 풀고 `index.html`을 여세요. 기존 웹 플레이 링크와 아래 스크린샷은 v2.2 기준입니다.
+상단의 플레이 링크나 시작 화면을 누르면 설치 없이 바로 시작할 수 있습니다.
 
 - 구단 캠퍼스에서 팀 관리와 리그 센터를 열 수 있습니다. 훈련장에서 이적 시장으로, 숙소에서 감독 서재로 이동하세요.
 - 클럽하우스에서 체력과 라인업 등을 확인한 후 뒤로 가기 또는 Esc를 누르면 해당 시설의 증축 화면으로 돌아갑니다.
@@ -25,7 +25,7 @@
 2. **감독 데스크**에서 목표 순위와 예산을 확인합니다. 경기장을 눌러 선발을 정하고 **팀 관리 → 세트피스**에서 키커를 지정합니다.
 3. **1분기 진행**을 눌러 집중 훈련을 고릅니다. 경기 리포트에서 부상자와 체력 변화를 확인한 뒤 다음 분기에 반영하세요.
 
-![광주 FC 감독 데스크의 구단 캠퍼스와 다음 경기](https://raw.githubusercontent.com/Codex-Community-Korea/C06-HEAL/60a438575ff25fa72d54efc4aaea75c7e52032c9/docs/screenshots/home.jpg)
+![광주 FC 감독 데스크의 구단 캠퍼스와 다음 경기](docs/screenshots/v25-home.jpg)
 
 **빠르게 진행하려면** 게임 설정에서 컷신을 끄고 **시즌 전체 진행**을 선택하세요. 남은 분기의 훈련을 한 번에 정할 수 있습니다.
 
@@ -39,20 +39,27 @@
 
 | 경기장 · 감독실 | 클럽하우스 |
 | --- | --- |
-| ![전술판과 훈련 책상, 라커가 있는 감독실](docs/screenshots/office.jpg) | ![회복 센터, 트레이너실, 아카데미, 스카우트실과 상업 센터](docs/screenshots/club.jpg) |
+| ![전술판과 훈련 책상, 라커가 있는 감독실](docs/screenshots/v25-office.jpg) | ![회복 센터, 트레이너실, 아카데미, 스카우트실과 상업 센터](docs/screenshots/v25-club.jpg) |
 | 전술판에서 라인업을 바꾸고 책상에서 훈련을 계획합니다. | 예산을 배분해 회복, 훈련, 유소년, 영입, 수익 시설을 증축합니다. |
 | **훈련장** | **숙소** |
-| ![훈련 구장과 라커룸, 이적 시장, 유스 구장](docs/screenshots/training.jpg) | ![침실과 감독 서재, 트로피 진열장이 있는 숙소](docs/screenshots/dorm.jpg) |
+| ![훈련 구장과 라커룸, 이적 시장, 유스 구장](docs/screenshots/v25-training.jpg) | ![침실과 감독 서재, 트로피 진열장이 있는 숙소](docs/screenshots/v25-dorm.jpg) |
 | 분기별 훈련을 고르고 이적 시장과 유소년 명단을 살펴봅니다. | 선수 컨디션과 주장단을 확인하고 진열장에서 우승 기록을 봅니다. |
 
-## v2.2에서 달라진 감독의 선택
+## 1분기를 마친 뒤
+
+| 리그 센터 | 클럽하우스 → 회복 센터 → 체력 확인 |
+| --- | --- |
+| ![10라운드 이후 광주 FC의 리그 순위와 승점](docs/screenshots/v25-league.jpg) | ![회복 센터에서 확인한 선수별 체력과 부상 현황](docs/screenshots/v25-fitness.jpg) |
+| 강조된 내 팀의 순위와 승점을 확인하세요. 오른쪽 목록에서 다음 라운드 일정과 컵 대회를 볼 수 있습니다. | 체력이 낮은 선수를 확인하고 다음 경기 선발을 조정하세요. 뒤로 가면 회복 센터를 증축할 수 있습니다. |
+
+## 전술과 구단 운영
 
 | 전술과 선발 추천 | 세트피스 키커 |
 | --- | --- |
-| ![전술판에서 노란 별로 표시된 추천 선수](https://raw.githubusercontent.com/Codex-Community-Korea/C06-HEAL/60a438575ff25fa72d54efc4aaea75c7e52032c9/docs/screenshots/tactics.jpg) | ![프리킥, 코너킥, 페널티킥 키커 지정 화면](docs/screenshots/kickers.jpg) |
+| ![전술판에서 노란 별로 표시된 추천 선수](docs/screenshots/v25-tactics.jpg) | ![프리킥, 코너킥, 페널티킥 키커 지정 화면](docs/screenshots/v25-kickers.jpg) |
 | 노란 별은 전술과 포지션, 체력을 반영한 추천입니다. 선발을 누르면 교체 후보를 최대 두 명까지 표시합니다. | 프리킥, 코너킥, 페널티킥을 맡을 선수를 각각 지정하세요. 키커가 결장하면 출전 선수 중 한 명이 대신 찹니다. |
 | **영입과 재계약** | **감독 커리어** |
-| ![스카우트실 증축 비용과 영입 비용 할인 효과](https://raw.githubusercontent.com/Codex-Community-Korea/C06-HEAL/60a438575ff25fa72d54efc4aaea75c7e52032c9/docs/screenshots/scouting.jpg) | ![감독의 계약 기간과 평가, 능력치 및 시즌 기록](https://raw.githubusercontent.com/Codex-Community-Korea/C06-HEAL/60a438575ff25fa72d54efc4aaea75c7e52032c9/docs/screenshots/career.jpg) |
+| ![스카우트실 증축 비용과 영입 비용 할인 효과](docs/screenshots/v25-scouting.jpg) | ![감독의 계약 기간과 평가, 능력치 및 시즌 기록](docs/screenshots/v25-career.jpg) |
 | 스카우트실을 한 단계 증축할 때마다 영입 비용이 4% 줄어듭니다. 영입과 재계약은 즉시 확정, 협상, 불가로 구분됩니다. | 전술 분석, 선수 관리, 유소년 육성, 협상, 동기부여 능력을 키우며 시즌별 성과를 비교합니다. |
 
 - **재계약**을 체결하면 기존 만료 연도에 연장 기간을 더합니다. 선수는 스쿼드에 남고 계약 만료 예정 명단에서 빠집니다.
